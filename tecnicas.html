@@ -465,9 +465,9 @@ input:focus,textarea:focus,select:focus{background:#ffedc1ad}
  .ledger{gap:7px}
 }
 </style>
-<main><article><header><small>Diário de bordo &nbsp; ◆ &nbsp; Alta Mar</small><h1>Oficina de técnicas</h1><nav><button class="new" id="new">Nova técnica</button><button id="example">Exemplos</button><button id="load">Abrir JSON</button><button id="save">Salvar JSON</button><input type=file id=file accept=".json" style="display:none"></nav></header><section><div class=bar style="margin:0"><b>Começar do zero</b><button class=active id=startStyle>Estilo</button><button class=active id=startFruit>Akuma no Mi</button></div><p>“Nova técnica” mantém os dados do personagem.</p></section><details id="examples"><summary>Modelos para começar</summary><div id=presets></div></details><div id=editor></div>
+<main><article><header><small>Diário de bordo &nbsp; ◆ &nbsp; Alta Mar</small><h1>Oficina de técnicas</h1><nav><button id=backSheet>Voltar à ficha</button><button class="new" id="new">Nova técnica</button><button id="example">Exemplos</button><button id="load">Abrir JSON</button><button id="save">Salvar JSON</button><input type=file id=file accept=".json" style="display:none"></nav></header><section><div class=bar style="margin:0"><b>Começar do zero</b><button class=active id=startStyle>Estilo</button><button class=active id=startFruit>Akuma no Mi</button></div><p>“Nova técnica” mantém os dados do personagem.</p></section><details id="examples"><summary>Modelos para começar</summary><div id=presets></div></details><div id=editor></div>
 <details><summary>Onde conferir no livro</summary><div><p>Estilos e ataque combinado · pp. 35–36. Cada criação substitui uma técnica do mesmo grau, com aprovação do Narrador. Confira as vagas na tabela do seu estilo.</p><p>Dano e formas · pp. 192–194. Graus e auxiliares · pp. 194–195. Efeitos e reduções · pp. 196–207. Condições · pp. 269–272. Progressão dos frutos · pp. 211–212, 219–220 e 225–226.</p><p>A oficina calcula cada forma separadamente. Finesse e Técnica Preparada são benefícios na execução. A elegibilidade de cada vaga, os efeitos escritos livremente, as exceções de personagem e a coerência com o poder ficam para a mesa.</p><p>O rascunho é local quando o navegador permite. Salve um JSON por técnica para guardar ou enviar a outro jogador. Este formato pertence à oficina e não substitui o JSON da ficha.</p></div></details></article>
-<aside id=preview><canvas id=card role=img aria-label="Prévia da técnica"></canvas><div class="bar tools"><button id=copy>Copiar texto</button><button id=png class=primary>Baixar cartão PNG</button></div><div class=notes><section><div class=bar><h2>Conta de PP</h2><span class=caps id=cap></span></div><div id=ledger class=ledger></div><div id=alerts aria-live=polite></div></section><details id=transcript><summary>Texto para a ficha</summary><div><textarea readonly id=copybox></textarea></div></details><p id=autosave></p><p style="text-align:center"><small>Livro do Jogador · 2.1</small></p></div></aside></main>
+<aside id=preview><canvas id=card role=img aria-label="Prévia da técnica"></canvas><div class="bar tools"><button id=sendSheet class=primary>Enviar à ficha</button><button id=copy>Copiar texto</button><button id=png class=primary>Baixar cartão PNG</button></div><div class=notes><section><div class=bar><h2>Conta de PP</h2><span class=caps id=cap></span></div><div id=ledger class=ledger></div><div id=alerts aria-live=polite></div></section><details id=transcript><summary>Texto para a ficha</summary><div><textarea readonly id=copybox></textarea></div></details><p id=autosave></p><p style="text-align:center"><small>Livro do Jogador · 2.1</small></p></div></aside></main>
 <button id=jump class=active>Ver cartão ↑</button><div id=toast hidden role=status></div>
 <script>
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),nums=n=>Array.from({length:n},(_,i)=>i+1),sg=n=>n>=0?'+'+n:String(n),fmt=n=>String(n).replace('.',','),attrs=['Força','Destreza','Constituição','Sabedoria','Vontade','Presença'],styles={'Atirador':[1],'Aventureiro':[1],'Brutamontes':[0],'Carateca Homem-Peixe':[0,1],'Ciborgue':[3],'Espadachim':[0,1],'Guerrilheiro':[0,1,3],'Lutador':[0],'Ninja':[1],'Okama Kenpo':[5],'Rokushiki':[0,1],'Samurai':[0,1],'Outro':[0,1,2,3,4,5]},fruit=['Paramecia','Logia','Zoan comum','Zoan ancestral','Zoan mítica'],types=['Contundente','Cortante','Perfurante','Contundente ou Perfurante','Ácido','Elétrico','Fogo','Frio','Veneno','Psíquico','Energia','Trovejante','Verdadeiro','Outro'],levels=[1,3,6,9,12,16,20],shapes=['Linha','Toque','Cone','Esfera','Cilindro','Emanação','Linha em área','Pessoal'],tests=['Ataque','Salvaguarda • metade','Salvaguarda • sem dano','Sem rolagem'],conditions={Agarrado:1,Amedrontado:1,Atordoado:6,Bêbado:1,Caído:1,Cego:1,Empoderado:3,Enfeitiçado:2,Enfurecido:1,Envenenado:1,Estremecido:2,Impedido:2,Incapacitado:4,Inconsciente:8,Invisível:5,Letárgico:2,Paralisado:8,Queimado:1,Sangramento:1,Sonolento:1,Sufocado:1,Surdo:1},actions=['Ação poderosa','Ação bônus','Reação'],kinds=['Combate','Auxiliar','Auxiliar desperta'],sources=['Estilo de combate','Akuma no Mi']
@@ -673,7 +673,7 @@ let reach=base?m.shape+(radius?' de raio ':' de ')+fmt(range)+' m'+(m.shape===sh
 let roll=atk?(x.auto?'Acerto automático':('Ataque'+(d.stats?' '+sg(prof+mod+a):a?' +'+a:'')+' • alvo único')):save?'Salvaguarda de '+m.save+dc+(damage?(x.wild||m.test===tests[2]?' • sucesso anula':' • sucesso reduz à metade'):' • sucesso evita o efeito'):''
 let dmg=damage?damage+'d'+die+' de dano '+t.toLowerCase():''
 let title=(d.alt?(i?'Alternativa':'Principal'):'')+(d.alt&&m.label?(d.alt?'  /  ':'')+m.label:'')
-return {title,sum,use,cap,log,warnings,notes,meta:[m.act,dur,reach].join('   •   ').replace(' • raio de ',' de raio '),dmg,roll,req:m.req,desc:m.desc,effects,combo:combo?'Possível':'Impossível',minlvl}}
+return {dur,reach,act:m.act,title,sum,use,cap,log,warnings,notes,meta:[m.act,dur,reach].join('   •   ').replace(' • raio de ',' de raio '),dmg,roll,req:m.req,desc:m.desc,effects,combo:combo?'Possível':'Impossível',minlvl}}
 function render(){
 rows=d.alt?[calc(0),calc(1)]:[calc(0)];context(idx)
 let name=d.name.trim()||'Técnica sem nome',source=style?(d.style==='Outro'?d.power||'Estilo livre':d.style):[d.power,d.fruit,point?d.point+'º Point':''].filter(Boolean).join(' • '),grade=aux?d.kind:d.grade+'º grau'+(d.perfect?' • Aperfeiçoada':''),head=source+'   /   '+grade+'   /   Nível mín. '+minlvl
@@ -798,4 +798,25 @@ $('file').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{if(f
 context(0)
 try{let data=localStorage.getItem(key);if(data){d=check(JSON.parse(data));dirty=true}}catch{}
 paper.onload=render;ui();Promise.all(['bold 58px Cormorant','italic bold 37px Cormorant','bold 24px Lora','25px Lora'].map(t=>document.fonts.load(t))).then(render)
+
+function returnToSheet(send){
+ let url=new URL('index.html',location.href),params=new URLSearchParams({folha:new URLSearchParams(location.search).get('folha')||'0'})
+ try{localStorage.setItem(key,JSON.stringify(d))}catch{if(!confirm('Rascunho não salvo. Sair mesmo assim?'))return}
+ if(send){
+ render()
+ if(!d.name.trim())return toast('Dê um nome à técnica antes de enviar.')
+ if(rows.some(r=>r.warnings.length)&&!confirm('A oficina tem avisos. Enviar mesmo assim?'))return
+ let r=rows[0],desc=[r.desc,r.roll,...r.effects,d.perfect?'Aperfeiçoada':'',r.sum!==r.use?'Com Finesse • '+r.use+' PP':'','Ataque combinado • '+r.combo]
+ if(rows.length>1){let a=rows[1];desc.unshift(r.title);desc.push('Alternativa • '+a.title+' • '+a.sum+' PP'+(a.sum!==a.use?' ('+a.use+' com Finesse)':''),a.meta,a.dmg,a.roll,a.req,a.desc,...a.effects,'Ataque combinado • '+a.combo)}
+ let fields=[d.name.trim(),aux?r.minlvl:d.grade,r.sum,r.dur,r.reach,r.dmg,[r.act,r.req].filter(Boolean).join(' • '),desc.filter(Boolean).join('\n')].map(v=>String(v??''))
+ let raw=JSON.stringify({fields,fruit:!style,aux})
+ try{
+ if(location.protocol==='file:')throw 0
+ sessionStorage.setItem('ecos-do-passado:op21:'+url.pathname.replace(/index[.]html$/,'')+':envio',raw);params.set('envio','1')
+ }catch{params.set('tecnica',raw)}
+ }
+ url.hash=params.toString();location.href=url.href
+}
+$('backSheet').onclick=()=>returnToSheet(false)
+$('sendSheet').onclick=()=>returnToSheet(true)
 </script></html>
